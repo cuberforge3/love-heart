@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>I Love You</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: #000000;
+        min-height: 100vh;
+        overflow: hidden;
+        font-family: Georgia, 'Times New Roman', serif;
+      }
+
+      #container {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+      }
+
+      .word {
+        position: absolute;
+        color: #c85848;
+        white-space: nowrap;
+        pointer-events: none;
+        transform-origin: center center;
+        text-shadow:
+          1px 1px 2px rgba(160, 40, 30, 0.9),
+          0 0 10px rgba(200, 88, 72, 0.7);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="container"></div>
+
+    <script>
+      const container = document.getElementById('container')
+      const W = window.innerWidth
+      const H = window.innerHeight
+      const cx = W / 2
+      const cy = H / 2 - 60
+
+      const scale = Math.min(W, H) * 0.0313
+
+      const N = 140
+      const speed = 0.004
+
+      function heartPoint(t) {
+        const x = 16 * Math.pow(Math.sin(t), 3)
+        const y = -(
+          13 * Math.cos(t) -
+          5 * Math.cos(2 * t) -
+          2 * Math.cos(3 * t) -
+          Math.cos(4 * t)
+        )
+        return {
+          x: cx + x * scale,
+          y: cy + y * scale,
+          hx: x,
+          hy: y,
+        }
+      }
+
+      function heartTangent(t) {
+        const dt = 0.001
+        const p1 = heartPoint(t - dt)
+        const p2 = heartPoint(t + dt)
+        return Math.atan2(p2.y - p1.y, p2.x - p1.x)
+      }
+
+      const words = []
+      for (let i = 0; i < N; i++) {
+        const el = document.createElement('span')
+        el.className = 'word'
+        el.textContent = 'I love you'
+
+        const size = 15 + Math.random() * 5
+        el.style.fontSize = size + 'px'
+
+        container.appendChild(el)
+
+        words.push({
+          el,
+          angle: (i / N) * 2 * Math.PI,
+          size,
+        })
+      }
+
+      function animate() {
+        for (const w of words) {
+          w.angle += speed
+          if (w.angle > 2 * Math.PI) w.angle -= 2 * Math.PI
+
+          const p = heartPoint(w.angle)
+          const tangent = heartTangent(w.angle)
+          const normY = (p.hy + 8.7) / 20.7
+          const opacity = 0.55 + normY * 0.45
+
+          w.el.style.left = p.x + 'px'
+          w.el.style.top = p.y + 'px'
+          w.el.style.opacity = opacity
+          w.el.style.transform = `translate(-50%, -50%)`
+        }
+
+        requestAnimationFrame(animate)
+      }
+
+      animate()
+    </script>
+  </body>
+</html>
